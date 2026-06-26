@@ -1,11 +1,76 @@
+# README
+Le programme `Test-Communication.py` permet de tester la carte de IO.
 
-This directory is intended for PIO Unit Testing and project tests.
+## Matériel
+* 1x fils USB
+* 1x fils Ethernet
+* 1x carte interface RS-485
+* 1x carte IO
+* 1x Cable alimentation 12V jack
 
-Unit Testing is a software testing method by which individual units of
-source code, sets of one or more MCU program modules together with associated
-control data, usage procedures, and operating procedures, are tested to
-determine whether they are fit for use. Unit testing finds problems early
-in the development cycle.
+## Installation
+L'installation doit être faite une seule fois par dossier.
 
-More information about PIO Unit Testing:
-- https://docs.platformio.org/page/plus/unit-testing.html
+Dans le dossier /test, créer un environnement virtuel et faite l'installation des modules (entrez les commandes dans le terminal):
+
+"""
+python3 -m venv .venv
+source .venv\Scripts\activate (moi perso cest ca qui a fonctionne : source .venv/bin/activate)
+python3 -m pip install -r requirements.txt
+"""
+
+## Utilisation
+### Activation de l'environnement
+L'environnement virtuel doit être activé à chaque nouvelle session de terminal.
+
+Vérifier si l'environnement virtuel est activié: dans le terminal, le nom de l'environnement virtuel devrait être écrit avant le nom de session du terminal par ex: `(.venv) sonia-ele@soniaele-ThinkPad-T480s`. Si ce n'est pas le cas, activez l'environnement en entrant dans le terminal la commande suivante depuis le dossier test:
+
+"""
+source .venv/bin/activate
+"""
+
+### Modification du ficher `Test-Communication.py`
+Le fichier Test-Communication.py doit être modifier en fonction du port série qui est utilisé l'interface RS. Connectez l'interface et entrez la commande suivante dans le terminal:
+"""
+ls /dev/ | grep ttyUSB
+"""
+
+Le nom du device associé devrait être afficher (par exemple: `ttyUSB0`). Modifier le fichier `Test-Communication.py`, pour changer le valeur de `PORT_SERIE` pour la valeur du device utiliser (par exemple `PORT_SERIE = '/dev/ttyUSB0'` si vous avez eu `ttyUSB0`)
+
+
+### Execution du programme de test
+Assurez vous d'avoir connecter l'interface RS et le board des IO.
+
+Dans le terminal dans lequel vous avez activer l'environnement virtuel, executez le fichier:
+"""
+python3 Test-Communication.py
+""" 
+
+### Interpretation de la sortie
+Le programme commence par envoyer un message:
+"""
+-> Envoi de la trame : ['0x3a', '0x6', '0x2', '0x1', '0x0', '0x0', '0x50', '0xd']
+"""
+
+Le programme reçoit ensuite une réponse 
+"""
+<- Réponse brute : ['0x3a', '0x6', '0x2', '0x1', '0x0', '0x0', '0x50', '0xd']
+"""
+
+La réponse est ensuite analysée:
+"""
+==================================
+    Encapsulation (Start/End) OK
+    Addr byte OK (SLAVE_IO)
+    CMD OK : Action Torpedo (Port)
+    Checksum byte OK
+MSG: OK - La carte a confirmé l'action
+==================================
+"""
+
+Ceci est repete 4 fois afin de valider les 2 actuateurs (2 pins chaque a valider).
+
+Ce test ne valide que la partie code, on demande au microcontroller de faire une action et lui nous renvoie quand il la fait ou non. Donc pour valider physiquement les actuateurs, on doit mesurer avec le multimetre la diffrence de potentiel entre le 12v et la pin 1 ou 3 de P1 et P5 (une a la fois) et quand le programme test lanceras une commande sur cette pin, on verras une difference de potentiel au multimetre.
+
+### Fermeture du programme
+Le programme peut-être arrêté en appyant sur CTRL+c
