@@ -35,7 +35,7 @@ DigitalOut * findPinTorpedo(uint8_t data){
     break;
   
   case DATA_IO_TORPEDO_STARBOARD:
-    pin = &TorpedoPort;
+    pin = &TorpedoStarboard;
     break;
   
   default:
